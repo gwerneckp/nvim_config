@@ -20,7 +20,6 @@ vim.opt.background = "dark"
 vim.opt.cursorline = true
 vim.opt.signcolumn = "yes"
 vim.opt.colorcolumn = "99999"
-vim.opt.showmode = false
 vim.opt.cmdheight = 1
 vim.opt.pumblend = 10
 vim.opt.winblend = 10
@@ -46,8 +45,7 @@ vim.opt.completeopt = { "menu", "menuone", "noselect" }
 -- inlay hints (type hints from basedpyright)
 pcall(function() vim.opt.inlayhints = true end)
 
--- wrap long diagnostics properly (used by virtual_lines wrap = true)
-vim.opt.textwidth = 999999
+vim.opt.textwidth = 0
 vim.opt.wrapmargin = 0
 
 -- bump up brightness of certain syntax groups (runs after any colorscheme loads)

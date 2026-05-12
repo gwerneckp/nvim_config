@@ -1,6 +1,6 @@
 -- statusline with coloured mode blocks + file info
 --
--- NORMAL → blue, INSERT → green, VISUAL → mauve, COMMAND → peach, REPLACE → red
+-- NORMAL → blue, INSERT → green, VISUAL → mauve, COMMAND → peach, TERMINAL → teal, REPLACE → red
 
 local mode_config = {
   n = { label = " NORMAL ", hl = "StatusNormal" },
@@ -18,8 +18,6 @@ _G.StatusLine = function()
   local m = vim.fn.mode()
   local mc = mode_config[m] or { label = " --- ", hl = "StatusNormal" }
 
-  local ai = ""
-
   local relpath = vim.fn.expand("%:~:.")
   if relpath == "" then relpath = "[No Name]" end
   local mod = vim.bo.modified and " 󰁨 " or ""
@@ -35,7 +33,7 @@ _G.StatusLine = function()
     lsp_str = " 󰣇 " .. table.concat(names, ", ")
   end
 
-  return string.format("%%#%s#%s%%* %s%s%%=%%#StatusLine#%s%s%%*", mc.hl, mc.label, relpath, mod, ai, lsp_str)
+  return string.format("%%#%s#%s%%* %s%s%%=%%#StatusLine#%s%%*", mc.hl, mc.label, relpath, mod, lsp_str)
 end
 
 vim.opt.laststatus = 2

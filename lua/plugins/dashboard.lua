@@ -14,7 +14,7 @@ return {
         "",
       },
       center = {
-        { desc = "Show cheatsheet   Space k", action = "echo 'press Space k'" },
+        { desc = "Show cheatsheet   Space k", key = "k", action = "lua vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes('<leader>k', true, false, true), 'n', true)" },
       },
       footer = {
         "",

@@ -4,7 +4,9 @@ return function()
 Keys            Action
 ─────────────────────────────────────────────────────
 Space p         Toggle file explorer
+Space P         Refocus file explorer (when hidden behind a file)
 Space g         Open LazyGit (Git UI — stage, commit, branch, diff)
+Space t         Toggle terminal (horizontal split)
 Ctrl-p          Find files (Telescope)
 Ctrl-g          Grep file contents (Telescope)
 K               Hover documentation
@@ -15,10 +17,18 @@ Space rn        Rename symbol
 Space ca        Code action
 [d / ]d         Prev / Next diagnostic
 Space e         Show line diagnostics
-Tab             Select next completion item
-Ctrl-Space      Trigger completion
+Tab             Accept completion (cmp / minuet AI)
+Ctrl-Space      Trigger completion manually
 Space f         Format buffer (ruff for Python, stylua for Lua)
 Space k         Show this cheatsheet
+
+── file explorer (nvim-tree) ────────────────────────
+a               Create file (suffix / to create a directory)
+r               Rename
+d               Delete
+x / c / p       Cut / Copy / Paste
+/               Fuzzy find files in tree
+q / Esc         Close tree
 
 ── setup ────────────────────────────────────────────
 pip install ruff basedpyright        Python LSPs
@@ -27,13 +37,15 @@ pip install ruff basedpyright        Python LSPs
 
   vim.keymap.set("n", "<leader>k", function()
     local width = 60
-    local height = 18
+    local height = 24
     local editor_width = vim.o.columns
     local editor_height = vim.o.lines - vim.o.cmdheight
     local buf = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, vim.split(cheatsheet, "\n"))
     vim.bo[buf].bufhidden = "wipe"
     vim.bo[buf].modified = false
+    vim.bo[buf].filetype = "markdown"
+    vim.bo[buf].modifiable = false
     local win = vim.api.nvim_open_win(buf, true, {
       relative = "editor",
       width = width,
