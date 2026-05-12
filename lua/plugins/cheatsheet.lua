@@ -3,6 +3,8 @@ return function()
   local cheatsheet = [[
 Keys            Action
 ─────────────────────────────────────────────────────
+Space p         Toggle file explorer
+Space g         Open LazyGit (Git UI — stage, commit, branch, diff)
 Ctrl-p          Find files (Telescope)
 Ctrl-g          Grep file contents (Telescope)
 K               Hover documentation

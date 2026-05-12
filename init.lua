@@ -5,6 +5,8 @@ require("core.statusline")
 
 require("lazy").setup({
   require("plugins.dashboard"),
+  require("plugins.nvimtree"),
+  require("plugins.lazygit"),
   require("plugins.telescope"),
   require("plugins.lsp"),
   require("plugins.colorscheme"),
