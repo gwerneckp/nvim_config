@@ -45,61 +45,58 @@ return {
       local buf = vim.api.nvim_get_current_buf()
       vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
 
-      local cur_line = vim.fn.line(".") - 1
-      local lines = vim.api.nvim_buf_get_lines(buf, cur_line, cur_line + 1, false)
-      if #lines == 0 then return end
-      local text = lines[1] or ""
-      local cursor_col = vim.fn.col(".") -- 1-indexed
-
+      local cur_line = vim.fn.line(".")
+      local cur_col = vim.fn.col(".")
+      local line = vim.api.nvim_get_current_line()
       local hl_group = "NavHintWord"
 
-      -- parse words (Vim-style: keyword chars run, or single non-kw char)
+      -- find all word-start positions matching Vim's w/b motion:
+      -- runs of keyword chars, or runs of non-keyword non-whitespace chars
       local function is_kw(c)
         return c:match("[a-zA-Z0-9_]")
       end
       local words = {}
       local i = 1
-      local len = #text
-      while i <= len do
-        local c = text:sub(i, i)
-        if c == " " or c == "\t" then
-          i = i + 1
-        elseif is_kw(c) then
-          local start = i
-          i = i + 1
-          while i <= len and is_kw(text:sub(i, i)) do i = i + 1 end
-          words[#words + 1] = { start = start, finish = i - 1 }
+      while i <= #line do
+        local c = line:sub(i, i)
+        if c ~= " " and c ~= "\t" then
+          words[#words + 1] = i
+          if is_kw(c) then
+            i = i + 1
+            while i <= #line and is_kw(line:sub(i, i)) do
+              i = i + 1
+            end
+          else
+            i = i + 1
+            while i <= #line do
+              local nc = line:sub(i, i)
+              if nc == " " or nc == "\t" or is_kw(nc) then break end
+              i = i + 1
+            end
+          end
         else
-          words[#words + 1] = { start = i, finish = i }
           i = i + 1
         end
       end
 
-      -- find cursor word
+      if #words == 0 then return end
+
+      -- find the word under/nearest cursor
       local cursor_word_idx = nil
-      for idx, w in ipairs(words) do
-        if cursor_col >= w.start and cursor_col <= w.finish then
+      for idx, wcol in ipairs(words) do
+        if wcol <= cur_col then
           cursor_word_idx = idx
-          break
         end
       end
-      -- if cursor is on whitespace, act as if in the previous word
       if cursor_word_idx == nil then
         cursor_word_idx = 0
-        for idx = #words, 1, -1 do
-          if words[idx].finish < cursor_col then
-            cursor_word_idx = idx
-            break
-          end
-        end
       end
 
       -- forward hints: w, 2w, 3w…
-      for idx = cursor_word_idx + 1, #words do
-        local w = words[idx]
-        local count = idx - cursor_word_idx
+      for i = cursor_word_idx + 1, #words do
+        local count = i - cursor_word_idx
         local label = count == 1 and "w" or count .. "w"
-        vim.api.nvim_buf_set_extmark(buf, ns, cur_line, w.start - 1, {
+        vim.api.nvim_buf_set_extmark(buf, ns, cur_line - 1, words[i] - 1, {
           virt_text = { { label, hl_group } },
           virt_text_pos = "inline",
           priority = 1,
@@ -107,16 +104,15 @@ return {
       end
 
       -- backward hints: b, 2b, 3b…
-      -- if cursor is at the very start of a word, skip it (b would be a no-op)
-      local bwd_start = cursor_word_idx
-      if bwd_start > 0 and cursor_col == words[bwd_start].start then
-        bwd_start = bwd_start - 1
+      -- skip current word if cursor is at its start (b would be a no-op)
+      local bwd_idx = cursor_word_idx
+      if bwd_idx > 0 and cur_col == words[bwd_idx] then
+        bwd_idx = bwd_idx - 1
       end
-      for idx = bwd_start, 1, -1 do
-        local w = words[idx]
-        local count = bwd_start - idx + 1
+      for i = bwd_idx, 1, -1 do
+        local count = bwd_idx - i + 1
         local label = count == 1 and "b" or count .. "b"
-        vim.api.nvim_buf_set_extmark(buf, ns, cur_line, w.start - 1, {
+        vim.api.nvim_buf_set_extmark(buf, ns, cur_line - 1, words[i] - 1, {
           virt_text = { { label, hl_group } },
           virt_text_pos = "inline",
           priority = 1,
