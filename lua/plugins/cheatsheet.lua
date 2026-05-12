@@ -5,12 +5,26 @@ Keys            Action
 ─────────────────────────────────────────────────────
 Ctrl-p          Find files (Telescope)
 Ctrl-g          Grep file contents (Telescope)
+K               Hover documentation
+gd              Go to definition
+gr              Go to references
+gi              Go to implementation
+Space rn        Rename symbol
+Space ca        Code action
+[d / ]d         Prev / Next diagnostic
+Space e         Show line diagnostics
+Tab             Select next completion item
+Ctrl-Space      Trigger completion
+Space f         Format buffer with ruff (Black-compatible)
 Space k         Show this cheatsheet
+
+── setup ────────────────────────────────────────────
+pip install ruff basedpyright        LSPs
 ]]
 
   vim.keymap.set("n", "<leader>k", function()
-    local width = 50
-    local height = 8
+    local width = 60
+    local height = 18
     local editor_width = vim.o.columns
     local editor_height = vim.o.lines - vim.o.cmdheight
     local buf = vim.api.nvim_create_buf(false, true)

@@ -8,6 +8,10 @@ return function()
   vim.opt.statuscolumn = [[%!v:lua.NavHint()]]
 
   _G.NavHint = function()
+    -- virtual diagnostic lines: show nothing in the number column
+    if vim.v.virtnum ~= 0 then
+      return ""
+    end
     local line = vim.v.lnum
     local cur = vim.fn.line(".")
     local rel = line - cur

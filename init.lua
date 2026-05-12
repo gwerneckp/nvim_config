@@ -6,6 +6,8 @@ require("core.statusline")
 require("lazy").setup({
   require("plugins.dashboard"),
   require("plugins.telescope"),
+  require("plugins.lsp"),
+  require("plugins.colorscheme"),
 })
 
 -- cheatsheet and navhints are loaded directly (not through lazy)
