@@ -83,12 +83,18 @@ return {
           break
         end
       end
-      -- if cursor is on whitespace, treat as if before the first word
+      -- if cursor is on whitespace, act as if in the previous word
       if cursor_word_idx == nil then
         cursor_word_idx = 0
+        for idx = #words, 1, -1 do
+          if words[idx].finish < cursor_col then
+            cursor_word_idx = idx
+            break
+          end
+        end
       end
 
-      -- forward hints: before the target word (w)request, (2w),
+      -- forward hints: (w)word, (2w)word
       for idx = cursor_word_idx + 1, #words do
         local w = words[idx]
         local count = idx - cursor_word_idx
@@ -100,10 +106,15 @@ return {
         })
       end
 
-      -- backward hints: before the target word (b)word, (2b)word
-      for idx = cursor_word_idx - 1, 1, -1 do
+      -- backward hints: (b) before previous word, (2b) before the one before, etc.
+      -- if cursor is at the very start of a word, skip it (b would be a no-op)
+      local bwd_start = cursor_word_idx
+      if bwd_start > 0 and cursor_col == words[bwd_start].start then
+        bwd_start = bwd_start - 1
+      end
+      for idx = bwd_start, 1, -1 do
         local w = words[idx]
-        local count = cursor_word_idx - idx
+        local count = bwd_start - idx + 1
         local label = count == 1 and "(b)" or "(" .. count .. "b)"
         vim.api.nvim_buf_set_extmark(buf, ns, cur_line, w.start - 1, {
           virt_text = { { label, hl_group } },
