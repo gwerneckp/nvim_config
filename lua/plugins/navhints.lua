@@ -94,11 +94,11 @@ return {
         end
       end
 
-      -- forward hints: (w)word, (2w)word
+      -- forward hints: w, 2w, 3w…
       for idx = cursor_word_idx + 1, #words do
         local w = words[idx]
         local count = idx - cursor_word_idx
-        local label = count == 1 and "(w)" or "(" .. count .. "w)"
+        local label = count == 1 and "w" or count .. "w"
         vim.api.nvim_buf_set_extmark(buf, ns, cur_line, w.start - 1, {
           virt_text = { { label, hl_group } },
           virt_text_pos = "inline",
@@ -106,7 +106,7 @@ return {
         })
       end
 
-      -- backward hints: (b) before previous word, (2b) before the one before, etc.
+      -- backward hints: b, 2b, 3b…
       -- if cursor is at the very start of a word, skip it (b would be a no-op)
       local bwd_start = cursor_word_idx
       if bwd_start > 0 and cursor_col == words[bwd_start].start then
@@ -115,7 +115,7 @@ return {
       for idx = bwd_start, 1, -1 do
         local w = words[idx]
         local count = bwd_start - idx + 1
-        local label = count == 1 and "(b)" or "(" .. count .. "b)"
+        local label = count == 1 and "b" or count .. "b"
         vim.api.nvim_buf_set_extmark(buf, ns, cur_line, w.start - 1, {
           virt_text = { { label, hl_group } },
           virt_text_pos = "inline",
