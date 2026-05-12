@@ -8,6 +8,8 @@ require("lazy").setup({
   require("plugins.telescope"),
   require("plugins.lsp"),
   require("plugins.colorscheme"),
+  require("plugins.minuet"),
+  require("plugins.autopairs"),
 })
 
 -- cheatsheet and navhints are loaded directly (not through lazy)
