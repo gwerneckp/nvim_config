@@ -17,6 +17,10 @@ return {
       local label
       if rel == 0 then
         label = tostring(line)
+      elseif rel == 1 then
+        label = "j"
+      elseif rel == -1 then
+        label = "k"
       elseif rel > 0 then
         label = rel .. "j"
       else
@@ -46,6 +50,8 @@ return {
       if #lines == 0 then return end
       local text = lines[1] or ""
       local cursor_col = vim.fn.col(".") -- 1-indexed
+
+      local hl_group = "NavHintWord"
 
       -- parse words (Vim-style: keyword chars run, or single non-kw char)
       local function is_kw(c)
@@ -77,7 +83,10 @@ return {
           break
         end
       end
-      if not cursor_word_idx then return end
+      -- if cursor is on whitespace, treat as if before the first word
+      if cursor_word_idx == nil then
+        cursor_word_idx = 0
+      end
 
       -- forward hints: before the target word (w)request, (2w),
       for idx = cursor_word_idx + 1, #words do
@@ -85,7 +94,7 @@ return {
         local count = idx - cursor_word_idx
         local label = count == 1 and "(w)" or "(" .. count .. "w)"
         vim.api.nvim_buf_set_extmark(buf, ns, cur_line, w.start - 1, {
-          virt_text = { { label, "NavHintWord" } },
+          virt_text = { { label, hl_group } },
           virt_text_pos = "inline",
           priority = 1,
         })
@@ -97,14 +106,13 @@ return {
         local count = cursor_word_idx - idx
         local label = count == 1 and "(b)" or "(" .. count .. "b)"
         vim.api.nvim_buf_set_extmark(buf, ns, cur_line, w.start - 1, {
-          virt_text = { { label, "NavHintWord" } },
+          virt_text = { { label, hl_group } },
           virt_text_pos = "inline",
           priority = 1,
         })
       end
     end
 
-    -- update on cursor move in normal mode
     vim.api.nvim_create_autocmd("CursorMoved", {
       group = group,
       callback = update_inline_hints,
