@@ -94,10 +94,10 @@ return function()
     end
 
     -- forward hints: w, 2w, 3w…
-    for i = cursor_word_idx + 1, #words do
-      local count = i - cursor_word_idx
+    for j = cursor_word_idx + 1, #words do
+      local count = j - cursor_word_idx
       local label = count == 1 and "w" or count .. "w"
-      vim.api.nvim_buf_set_extmark(buf, ns, cur_line - 1, words[i] - 1, {
+      vim.api.nvim_buf_set_extmark(buf, ns, cur_line - 1, words[j] - 1, {
         virt_text = { { label, hl_group } },
         virt_text_pos = "inline",
         priority = 1,
@@ -110,10 +110,10 @@ return function()
     if bwd_idx > 0 and cur_col == words[bwd_idx] then
       bwd_idx = bwd_idx - 1
     end
-    for i = bwd_idx, 1, -1 do
-      local count = bwd_idx - i + 1
+    for k = bwd_idx, 1, -1 do
+      local count = bwd_idx - k + 1
       local label = count == 1 and "b" or count .. "b"
-      vim.api.nvim_buf_set_extmark(buf, ns, cur_line - 1, words[i] - 1, {
+      vim.api.nvim_buf_set_extmark(buf, ns, cur_line - 1, words[k] - 1, {
         virt_text = { { label, hl_group } },
         virt_text_pos = "inline",
         priority = 1,

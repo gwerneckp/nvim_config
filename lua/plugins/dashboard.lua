@@ -6,13 +6,19 @@ return {
     theme = "doom",
     hide = { statusline = true, tabline = true, winbar = true },
     config = {
-      header = { "", "", "", "", "", "", "", "" },
+      header = {
+        "",
+        "      ╭──────────────────────────╮",
+        "      │     n e o v i m          │",
+        "      ╰──────────────────────────╯",
+        "",
+      },
       center = {
         { desc = "Show cheatsheet   Space k", action = "echo 'press Space k'" },
       },
       footer = {
         "",
-        "crafted with care by Gabriel Werneck",
+        "  crafted with care by Gabriel Werneck",
         "",
       },
     },

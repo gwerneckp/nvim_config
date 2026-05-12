@@ -1,51 +1,60 @@
--- simple statusline with filename + mode on the left,
--- action hints shown above it in the command area
-local hints = {
-  n = "d delete  c change  y copy  p paste  u undo  Ctrl-r redo  / search",
-  i = "Esc normal  Ctrl-c exit  Tab complete",
-  v = "d delete  y copy  c change  > indent  < unindent  :w save",
-}
+-- statusline with coloured mode blocks + file info
+--
+-- NORMAL → blue, INSERT → green, VISUAL → mauve, COMMAND → peach, REPLACE → red
 
--- statusline: just filename and mode, clean
-local function mode_str()
-  local m = vim.fn.mode()
-  if m == "n" then return "NORMAL"
-  elseif m == "i" then return "INSERT"
-  elseif m == "v" or m == "V" or m == "\22" then return "VISUAL"
-  elseif m == "c" then return "COMMAND"
-  elseif m == "t" then return "TERMINAL"
-  else return "---"
-  end
-end
+local mode_config = {
+  n = { label = " NORMAL ", hl = "StatusNormal" },
+  i = { label = " INSERT ", hl = "StatusInsert" },
+  v = { label = " VISUAL ", hl = "StatusVisual" },
+  V = { label = " VISUAL ", hl = "StatusVisual" },
+  ["\22"] = { label = " VISUAL ", hl = "StatusVisual" },
+  c = { label = " COMMAND ", hl = "StatusCommand" },
+  t = { label = " TERMINAL ", hl = "StatusTerminal" },
+  R = { label = " REPLACE ", hl = "StatusReplace" },
+}
 
 vim.opt.statusline = [[%!v:lua.StatusLine()]]
 _G.StatusLine = function()
-  local fname = vim.fn.expand("%:t")
-  if fname == "" then fname = "[No Name]" end
-  local mod = vim.bo.modified and " [+]" or ""
-  return " %f" .. mod .. " %=" .. mode_str() .. " "
+  local m = vim.fn.mode()
+  local mc = mode_config[m] or { label = " --- ", hl = "StatusNormal" }
+
+  local relpath = vim.fn.expand("%:~:.")
+  if relpath == "" then relpath = "[No Name]" end
+  local mod = vim.bo.modified and " 󰁨 " or ""
+
+  -- LSP status
+  local clients = vim.lsp.get_clients({ bufnr = 0 })
+  local lsp_str = ""
+  if #clients > 0 then
+    local names = {}
+    for _, cl in ipairs(clients) do
+      table.insert(names, cl.name)
+    end
+    lsp_str = " 󰣇 " .. table.concat(names, ", ")
+  end
+
+  return string.format("%%#%s# %s%%* %s%s%%=%%#StatusLine#%s%%*", mc.hl, mc.label, relpath, mod, lsp_str)
 end
 
 vim.opt.laststatus = 2
 vim.opt.showmode = false
 
--- show hints above statusline in the command area (plain grey, no colors)
-local group = vim.api.nvim_create_augroup("hints_echo", { clear = true })
+-- set up the mode highlight groups after ColorScheme loads
+local mode_hl_defs = {
+  StatusNormal   = { fg = "#1e1e2e", bg = "#89b4fa", bold = true },
+  StatusInsert   = { fg = "#1e1e2e", bg = "#a6e3a1", bold = true },
+  StatusVisual   = { fg = "#1e1e2e", bg = "#cba6f7", bold = true },
+  StatusCommand  = { fg = "#1e1e2e", bg = "#fab387", bold = true },
+  StatusTerminal = { fg = "#1e1e2e", bg = "#94e2d5", bold = true },
+  StatusReplace  = { fg = "#1e1e2e", bg = "#f38ba8", bold = true },
+}
 
-local function echo_hints()
-  local m = vim.fn.mode()
-  local h = hints[m]
-  if h then
-    vim.api.nvim_echo({ { h, "Comment" } }, false, {})
-  else
-    vim.api.nvim_echo({ { "" } }, false, {})
-  end
-end
-
-vim.api.nvim_create_autocmd({ "CursorMoved", "InsertEnter", "InsertLeave", "BufEnter" }, {
-  group = group,
-  callback = echo_hints,
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = vim.api.nvim_create_augroup("StatuslineHL", { clear = true }),
+  callback = function()
+    vim.api.nvim_set_hl(0, "StatusLine", { bg = "#181825", fg = "#a6adc8" })
+    for name, opts in pairs(mode_hl_defs) do
+      vim.api.nvim_set_hl(0, name, opts)
+    end
+  end,
 })
-
--- also on startup
-vim.schedule(echo_hints)

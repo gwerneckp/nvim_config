@@ -1,14 +1,15 @@
 -- LSP + autocompletion + formatters + type checking
 --
--- ruff        linting + formatting (LSP server)
--- basedpyright  completions, hover, go-to-def, rename, type checking
--- conform     formatting on <leader>f (uses ruff format)
--- nvim-cmp    completion popup UI
+-- Python:          ruff (lint/format) + basedpyright (type checking)
+-- Lua:             lua-language-server (diagnostics, completions, hover, rename)
+-- Lua formatting:  stylua (via conform.nvim)
 --
--- ── LSP servers resolve from your shell PATH ─────────────
--- Activate your venv before launching nvim so LSP
+-- LSP servers resolve from your shell PATH.
+-- Activate your venv before launching nvim so Python LSP
 -- binaries are found there.  Install once:
 --   pip install ruff basedpyright
+-- Mason handles lua-language-server and stylua.
+-- Run :Mason and :MasonInstall lua-language-server stylua.
 
 return {
   {
@@ -26,19 +27,21 @@ return {
       vim.diagnostic.config({
         virtual_lines = {
           only_current_line = false,
+          wrap = true,
         },
         virtual_text = false,
-        signs = true,
+        signs = {
+          text = {
+            [vim.diagnostic.severity.ERROR] = "▎",
+            [vim.diagnostic.severity.WARN]  = "▎",
+            [vim.diagnostic.severity.INFO]  = "▎",
+            [vim.diagnostic.severity.HINT]  = "▎",
+          },
+        },
         underline = true,
         update_in_insert = false,
         float = { source = true },
       })
-
-      -- colourful diagnostic signs in the number column
-      vim.fn.sign_define("DiagnosticSignError", { text = "▎", texthl = "DiagnosticSignError", numhl = "ErrorMsg" })
-      vim.fn.sign_define("DiagnosticSignWarn", { text = "▎", texthl = "DiagnosticSignWarn", numhl = "WarningMsg" })
-      vim.fn.sign_define("DiagnosticSignInfo", { text = "▎", texthl = "DiagnosticSignInfo", numhl = "DiagnosticSignInfo" })
-      vim.fn.sign_define("DiagnosticSignHint", { text = "▎", texthl = "DiagnosticSignHint", numhl = "DiagnosticSignHint" })
 
       -- ruff: linting + formatting
       vim.lsp.config.ruff = {
@@ -64,6 +67,25 @@ return {
         },
       }
       vim.lsp.enable("basedpyright")
+
+      -- lua-language-server: diagnostics, completions, hover, rename
+      vim.lsp.config.lua = {
+        cmd = { "lua-language-server" },
+        filetypes = { "lua" },
+        root_markers = { ".luarc.json", ".luarc.jsonc", ".luacheckrc", "stylua.toml", "selene.toml", ".git" },
+        settings = {
+          Lua = {
+            runtime = { version = "LuaJIT" },
+            diagnostics = { globals = { "vim" } },
+            workspace = {
+              checkThirdParty = false,
+              library = vim.api.nvim_get_runtime_file("", true),
+            },
+            telemetry = { enable = false },
+          },
+        },
+      }
+      vim.lsp.enable("lua")
 
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("UserLspConfig", {}),
@@ -102,6 +124,7 @@ return {
     opts = {
       formatters_by_ft = {
         python = { "ruff_fmt" },
+        lua = { "stylua" },
       },
       default_format_opts = { quiet = true },
     },

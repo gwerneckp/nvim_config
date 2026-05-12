@@ -15,11 +15,12 @@ Space ca        Code action
 Space e         Show line diagnostics
 Tab             Select next completion item
 Ctrl-Space      Trigger completion
-Space f         Format buffer with ruff (Black-compatible)
+Space f         Format buffer (ruff for Python, stylua for Lua)
 Space k         Show this cheatsheet
 
 ── setup ────────────────────────────────────────────
-pip install ruff basedpyright        LSPs
+pip install ruff basedpyright        Python LSPs
+:MasonInstall lua-language-server stylua   Lua
 ]]
 
   vim.keymap.set("n", "<leader>k", function()
