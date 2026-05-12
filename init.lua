@@ -6,10 +6,9 @@ require("core.statusline")
 require("lazy").setup({
   require("plugins.dashboard"),
   require("plugins.telescope"),
-  require("plugins.cheatsheet"),
-  require("plugins.navhints"),
 })
 
-
-
-
+-- cheatsheet and navhints are loaded directly (not through lazy)
+-- because they define setup functions, not lazy specs
+require("plugins.cheatsheet")()
+require("plugins.navhints")()
