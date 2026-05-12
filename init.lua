@@ -6,6 +6,7 @@ require("lazy").setup({
   require("plugins.dashboard"),
   require("plugins.telescope"),
   require("plugins.cheatsheet"),
+  require("plugins.navhints"),
 })
 
 
