@@ -9,6 +9,8 @@ require("lazy").setup({
   require("plugins.lazygit"),
   require("plugins.terminal"),
   require("plugins.telescope"),
+  require("plugins.whichkey"),
+  require("plugins.comment"),
   require("plugins.lsp"),
   require("plugins.colorscheme"),
   require("plugins.minuet"),
@@ -17,5 +19,5 @@ require("lazy").setup({
 
 -- cheatsheet and navhints are loaded directly (not through lazy)
 -- because they define setup functions, not lazy specs
-require("plugins.cheatsheet")()
+require("plugins.cheatsheet")
 require("plugins.navhints")()
