@@ -1,6 +1,6 @@
 -- show navigation hints: 5j / 3k in number column,
 -- and word-motion hints (w, b, 2w, 3w) after each word on current line
-return function()
+local function setup()
   vim.opt.relativenumber = true
   vim.opt.number = true
 
@@ -52,7 +52,6 @@ return function()
     local hl_group = "NavHintWord"
 
     -- find all word-start positions matching Vim's w/b motion:
-    -- runs of keyword chars, or runs of non-keyword non-whitespace chars
     local function is_kw(c)
       return c:match("[a-zA-Z0-9_]")
     end
@@ -105,7 +104,6 @@ return function()
     end
 
     -- backward hints: b, 2b, 3b…
-    -- skip current word if cursor is at its start (b would be a no-op)
     local bwd_idx = cursor_word_idx
     if bwd_idx > 0 and cur_col == words[bwd_idx] then
       bwd_idx = bwd_idx - 1
@@ -125,26 +123,22 @@ return function()
     group = group,
     callback = update_inline_hints,
   })
-  -- clear on entering insert mode
   vim.api.nvim_create_autocmd("InsertEnter", {
     group = group,
     callback = function()
       vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
     end,
   })
-  -- re-render after leaving insert
   vim.api.nvim_create_autocmd("InsertLeave", {
     group = group,
     callback = function()
       vim.schedule(update_inline_hints)
     end,
   })
-  -- after text changes (undo/redo in normal mode)
   vim.api.nvim_create_autocmd("TextChanged", {
     group = group,
     callback = update_inline_hints,
   })
-  -- clear on text changes in insert mode (shouldn't show anyway, but be safe)
   vim.api.nvim_create_autocmd("TextChangedI", {
     group = group,
     callback = function()
@@ -159,3 +153,9 @@ return function()
   })
   vim.schedule(update_inline_hints)
 end
+
+return {
+  "navhints",
+  virtual = true,
+  config = setup,
+}

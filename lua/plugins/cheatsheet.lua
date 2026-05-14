@@ -1,11 +1,9 @@
 -- clean, professional cheat sheet popup
-local M = {}
-
 local cheatsheet = [[
   NAVIGATION
   ───────────────────────────────────────
   Space p        Toggle file explorer
-  Space P        Refocus explorer (when hidden)
+  Space P / q    Focus file explorer
   Ctrl-p         Find files (Telescope)
 
   SEARCH
@@ -22,7 +20,7 @@ local cheatsheet = [[
   Space rn       Rename symbol
   Space ca       Code action
   [d / ]d        Prev / Next diagnostic
-  Space e        Show line diagnostics
+  Space e        Toggle diagnostics
   Space f        Format buffer (ruff / stylua)
 
   COMPLETION
@@ -50,7 +48,7 @@ local cheatsheet = [[
   :MasonInstall lua-language-server stylua  Lua tools
 ]]
 
-function M.toggle()
+local function toggle()
   local width = 52
   local height = 32
   local editor_width = vim.o.columns
@@ -96,6 +94,10 @@ function M.toggle()
   end, { buffer = buf, nowait = true })
 end
 
-vim.keymap.set("n", "<leader>k", M.toggle, { desc = "Show cheatsheet" })
-
-return M
+return {
+  "cheatsheet",
+  virtual = true,
+  keys = {
+    { "<leader>k", toggle, desc = "Show cheatsheet" },
+  },
+}

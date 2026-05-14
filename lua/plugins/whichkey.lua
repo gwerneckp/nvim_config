@@ -13,7 +13,7 @@ return {
       { "<leader>f",  group = "format" },
       { "<leader>r",  group = "refactor" },
       { "<leader>c",  group = "code" },
-      { "<leader>e",  group = "diagnostics" },
+      { "<leader>e",  desc = "toggle diagnostics" },
     },
   },
 }

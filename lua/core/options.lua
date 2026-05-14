@@ -60,11 +60,6 @@ vim.api.nvim_create_autocmd("ColorScheme", {
     vim.api.nvim_set_hl(0, "Character", { bold = true })
     vim.api.nvim_set_hl(0, "Type", { bold = true, italic = true })
     vim.api.nvim_set_hl(0, "Identifier", { bold = true })
-    -- diagnostic virtual lines: subtle separator from real code
-    vim.api.nvim_set_hl(0, "DiagnosticVirtualLineWarn", { fg = "#f9e2af", italic = true })
-    vim.api.nvim_set_hl(0, "DiagnosticVirtualLineError", { fg = "#f38ba8", italic = true })
-    vim.api.nvim_set_hl(0, "DiagnosticVirtualLineInfo", { fg = "#89b4fa", italic = true })
-    vim.api.nvim_set_hl(0, "DiagnosticVirtualLineHint", { fg = "#a6e3a1", italic = true })
     -- completion menu: match catppuccin-mocha colours
     vim.api.nvim_set_hl(0, "Pmenu", { bg = "#1e1e2e", fg = "#cdd6f4" })
     vim.api.nvim_set_hl(0, "PmenuSel", { bg = "#45475a", fg = "#cdd6f4", bold = true })

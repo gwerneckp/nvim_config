@@ -12,12 +12,12 @@ require("lazy").setup({
   require("plugins.whichkey"),
   require("plugins.comment"),
   require("plugins.lsp"),
+  require("plugins.mason"),
+  require("plugins.conform"),
+  require("plugins.cmp"),
   require("plugins.colorscheme"),
   require("plugins.minuet"),
   require("plugins.autopairs"),
+  require("plugins.cheatsheet"),
+  require("plugins.navhints"),
 })
-
--- cheatsheet and navhints are loaded directly (not through lazy)
--- because they define setup functions, not lazy specs
-require("plugins.cheatsheet")
-require("plugins.navhints")()

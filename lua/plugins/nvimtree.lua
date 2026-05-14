@@ -5,6 +5,7 @@ return {
   keys = {
     { "<leader>p", "<cmd>NvimTreeToggle<CR>", desc = "Toggle file explorer" },
     { "<leader>P", "<cmd>NvimTreeFocus<CR>", desc = "Focus file explorer" },
+    { "<leader>q", "<cmd>q!<CR>", desc = "Force quit" },
   },
   opts = {
     view = {
