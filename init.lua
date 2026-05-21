@@ -2,6 +2,7 @@ require("core.options")
 require("core.keymaps")
 require("core.lazy")
 require("core.statusline")
+require("core.ai-toggle")
 
 require("lazy").setup({
   require("plugins.dashboard"),
@@ -18,6 +19,6 @@ require("lazy").setup({
   require("plugins.colorscheme"),
   require("plugins.minuet"),
   require("plugins.autopairs"),
-  require("plugins.cheatsheet"),
   require("plugins.navhints"),
+  require("plugins.overseer"),
 })

@@ -1,4 +1,4 @@
--- LSP configuration: ruff, basedpyright, and lua-language-server
+-- LSP configuration: Python (ruff, basedpyright), TypeScript/JS (vtsls), Lua (lua-language-server)
 return {
   {
     "neovim/nvim-lspconfig",
@@ -10,6 +10,9 @@ return {
         virtual_lines = {
           only_current_line = false,
           wrap = true,
+          -- Increase indentation to give it more room
+          indent = 2,
+          prefix = "  ",
         },
         virtual_text = false,
         signs = {
@@ -72,6 +75,29 @@ return {
       }
       vim.lsp.enable("basedpyright")
 
+      -- vtsls: TypeScript/JavaScript completions, hover, go-to-def, rename, refactor, type checking
+      vim.lsp.config.vtsls = {
+        cmd = { "vtsls", "--stdio" },
+        filetypes = { "typescript", "typescriptreact", "javascript", "javascriptreact", "json" },
+        root_markers = {
+          "tsconfig.json", "jsconfig.json", "package.json", ".git",
+        },
+        settings = {
+          typescript = {
+            preferences = {
+              includeCompletionsForModuleExports = true,
+              includeCompletionsWithInsertText = true,
+            },
+            suggest = { autoImports = true },
+            format = { enable = false }, -- let prettier handle formatting
+          },
+          javascript = {
+            format = { enable = false },
+          },
+        },
+      }
+      vim.lsp.enable("vtsls")
+
       -- lua-language-server: diagnostics, completions, hover, rename
       vim.lsp.config.lua = {
         cmd = { "lua-language-server" },
@@ -97,12 +123,25 @@ return {
           local map = function(mode, lhs, rhs, desc)
             vim.keymap.set(mode, lhs, rhs, { buffer = ev.buf, desc = desc })
           end
+
+          -- Helper to check if telescope is available
+          local has_telescope, telescope = pcall(require, "telescope.builtin")
+
           map("n", "gd", vim.lsp.buf.definition, "Go to definition")
+          map("n", "gD", vim.lsp.buf.declaration, "Go to declaration")
           map("n", "K", vim.lsp.buf.hover, "Hover documentation")
-          map("n", "gi", vim.lsp.buf.implementation, "Go to implementation")
+          map("n", "gi", has_telescope and telescope.lsp_implementations or vim.lsp.buf.implementation, "Go to implementation")
+          map("n", "gt", has_telescope and telescope.lsp_type_definitions or vim.lsp.buf.type_definition, "Go to type definition")
+          map("n", "gr", has_telescope and telescope.lsp_references or vim.lsp.buf.references, "References")
+          map("n", "gK", vim.lsp.buf.signature_help, "Signature help")
+          map("i", "<C-k>", vim.lsp.buf.signature_help, "Signature help")
+
           map("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
           map("n", "<leader>ca", vim.lsp.buf.code_action, "Code action")
-          map("n", "gr", vim.lsp.buf.references, "References")
+          map("n", "<leader>cs", vim.lsp.buf.signature_help, "Signature help")
+          map("n", "<leader>cr", has_telescope and telescope.lsp_references or vim.lsp.buf.references, "References")
+          map("n", "<leader>co", has_telescope and telescope.lsp_document_symbols or vim.lsp.buf.document_symbol, "Document symbols")
+
           map("n", "[d", vim.diagnostic.goto_prev, "Previous diagnostic")
           map("n", "]d", vim.diagnostic.goto_next, "Next diagnostic")
         end,

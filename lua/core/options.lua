@@ -15,6 +15,9 @@ vim.opt.undofile = true
 vim.opt.swapfile = false
 vim.opt.termguicolors = true
 vim.opt.background = "dark"
+vim.opt.splitright = true
+vim.opt.splitbelow = true
+vim.opt.wrap = true
 
 -- UI polish
 vim.opt.cursorline = true
