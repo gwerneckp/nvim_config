@@ -15,7 +15,7 @@ return {
     version = false, -- always use latest
     config = function()
       local api_key_fn = function()
-        return "sk-75c945f544274af288177a807dc66373"
+        return os.getenv("DEEPSEEK_API_KEY") or ""
       end
 
       require("minuet").setup({
